@@ -73,6 +73,15 @@ final class AppTests: XCTestCase {
         }
     }
 
+    //for testing uuid is just a string so can pass garbage later. 
+    static func patchResponseStatus(id: String, title: String? = nil, order: Int? = nil, completed: Bool? = nil, client: some TestClientProtocol) async throws -> HTTPResponse.Status {
+        let request = UpdateRequest(title: title, order: order, completed: completed)
+        let buffer = try JSONEncoder().encodeAsByteBuffer(request, allocator: ByteBufferAllocator())
+        return try await client.execute(uri: "/todos/\(id)", method: .patch, body: buffer) { response in
+            response.status
+        }
+    }
+
 
     static func delete(id: UUID, client: some TestClientProtocol) async throws -> HTTPResponse.Status {
         try await client.execute(uri: "/todos/\(id)", method: .delete) { response in
@@ -157,27 +166,96 @@ extension AppTests {
             // get todo
             let getTodo = try await Self.get(id: todo1.id, client: client)
             XCTAssertEqual(getTodo, todo1)
-            // delete a todo and verify it has been deleted
-            let status = try await Self.delete(id: todo1.id, client: client)
-            XCTAssertEqual(status, .ok)
-            let badUUID = UUID()
+
+            let nonexistentID = UUID()
             //TODO - make sure it is a UUID not in the table. 
             //A valid UUID that isn't there
-            let secondStatus = try await client.execute(uri: "/todos/\(badUUID)", method: .get) { response in
+            let secondStatus = try await client.execute(uri: "/todos/\(nonexistentID)", method: .get) { response in
                 response.status
             }
             XCTAssertEqual(secondStatus, .noContent)
 
+            let garbage = "hfuiewR378q9rq"
             //Not a valid UUID
-            let thirdStatus = try await client.execute(uri: "/todos/hfuiewR378q9rq", method: .get) { response in
+            let thirdStatus = try await client.execute(uri: "/todos/\(garbage)", method: .get) { response in
                 response.status
             }
             XCTAssertEqual(thirdStatus, .badRequest)
         }
 
     }
+
+
+    
     func test30ConcurrentlyCreatedTodosAreAllCreated() async throws {
-        
+        let app = try await buildApplication(TestArguments())
+        try await app.test(.router) { client in
+            var prompts:[String] = [
+            "wash hair",
+            "brush teeth",
+            "eat breakfast",
+            "exercise",
+            "smell the roses",
+            "skritch the kitty",
+            "water the plants",
+            "do a little jig",
+            "run a test suite",
+            "floss something",
+            "watch a SciShow",
+            "drink water",
+            "eat lunch", ]
+
+            for i in (30-prompts.count)..<30 {
+                prompts.append("my todo number \(i)")
+            }
+
+        let todos = try await withThrowingTaskGroup(of: Todo.self, returning: [Todo].self) { taskGroup in
+            for item in prompts {
+                taskGroup.addTask { try await Self.create(title:item, client:client) }
+            }
+
+            var todos = [Todo]()
+            for try await result in taskGroup {
+                todos.append(result)
+            }
+            return todos
+        }
+            XCTAssertEqual(todos.count, prompts.count)
+
+            let todoList = try await Self.list(client: client)
+            for prompt in prompts {
+                XCTAssertNotNil(todoList.first { item in
+                    item.title == prompt
+                })
+            }
+        }
+
+
     }
-    func testUpdatingNonExistentTodoReturnsBadRequest() async throws {}
+
+    func testUpdatingNonExistentTodoReturnsBadRequest() async throws {
+        let app = try await buildApplication(TestArguments())
+        try await app.test(.router) { client in
+            let nonexistentID = UUID()
+            //TODO - make sure it is a UUID not in the table. 
+            //A valid UUID that isn't there
+            let secondStatus = try await client.execute(uri: "/todos/\(nonexistentID)", method: .get) { response in
+                response.status
+            }
+            XCTAssertEqual(secondStatus, .noContent)
+
+            let statusForPatch = try await Self.patchResponseStatus(id: "\(nonexistentID)", completed: true, client: client)
+            XCTAssertEqual(statusForPatch, .badRequest) 
+
+            //Not a valid UUID
+            let garbage = "hfuiewR378q9rq"
+            let thirdStatus = try await client.execute(uri: "/todos/\(garbage)", method: .get) { response in
+                response.status
+            }
+            XCTAssertEqual(thirdStatus, .badRequest)
+
+            let statusForPatch2 = try await Self.patchResponseStatus(id: garbage, completed: true, client: client)
+            XCTAssertEqual(statusForPatch2, .badRequest) 
+        }
+    }
 }
