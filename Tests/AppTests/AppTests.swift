@@ -14,7 +14,8 @@ final class AppTests: XCTestCase {
         let port = 0
         //let logLevel: Logger.Level? = .trace
         let logLevel: Logger.Level? = nil
-        let inMemoryTesting = true
+        // let inMemoryTesting = true
+        let inMemoryTesting = false
     }
 
 

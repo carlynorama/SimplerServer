@@ -1,5 +1,6 @@
 import Hummingbird
 import Logging
+import PostgresNIO
 
 /// Application arguments protocol. We use a protocol so we can call
 /// `buildApplication` inside Tests as well as in the App executable. 
@@ -28,8 +29,33 @@ public func buildApplication(_ arguments: some AppArguments) async throws -> som
             .info
         return logger
     }()
-    let router = try buildRouter()
-    let app = Application(
+
+    
+    //TODO: change it to a service
+    var postgresClient: PostgresClient?
+    if !arguments.inMemoryTesting {
+        let client = PostgresClient(
+            //TODO: this should be in an .env
+            configuration: .init(host: "localhost", username: "carlynorama", password: "todos", database: "hummingbird", tls: .disable),
+            backgroundLogger: logger
+        )
+        postgresClient = client
+    }
+    var postgresRepository: TodoPostgresRepository?
+    let router: Router<AppRequestContext>
+        if !arguments.inMemoryTesting {
+        let client = PostgresClient(
+            configuration: .init(host: "localhost", username: "todos", password: "todos", database: "hummingbird", tls: .disable),
+            backgroundLogger: logger
+        )
+        let repository = TodoPostgresRepository(client: client, logger: logger)
+        postgresRepository = repository
+        router = buildRouter(repository)
+    } else {
+        router = buildRouter(TodoMemoryRepository())
+    }
+
+    var app = Application(
         router: router,
         configuration: .init(
             address: .hostname(arguments.hostname, port: arguments.port),
@@ -37,21 +63,28 @@ public func buildApplication(_ arguments: some AppArguments) async throws -> som
         ),
         logger: logger
     )
+    if let postgresRepository {
+        app.addServices(postgresRepository.client)
+        app.beforeServerStarts {
+            try await postgresRepository.createTable()
+        }
+    }
     return app
 }
 
 /// Build router
-func buildRouter() throws -> Router<AppRequestContext> {
+/// Build router
+func buildRouter(_ repository: some TodoRepository) -> Router<AppRequestContext> {
     let router = Router(context: AppRequestContext.self)
     // Add middleware
     router.addMiddleware {
         // logging middleware
         LogRequestsMiddleware(.info)
     }
-    // Add default endpoint
-    router.get("/") { _,_ in
-        return "Hello!"
+    // Add health endpoint
+    router.get("/health") { _, _ -> HTTPResponse.Status in
+        return .ok
     }
-    router.addRoutes(TodoController(repository: TodoMemoryRepository()).endpoints, atPath: "/todos")
+    router.addRoutes(TodoController(repository: repository).endpoints, atPath: "/todos")
     return router
 }
