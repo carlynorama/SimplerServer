@@ -1,4 +1,5 @@
 - how do you really want to persist?
 - read the Service LifeCycle docs
+    - https://swiftpackageindex.com/swift-server/swift-service-lifecycle/main/documentation/servicelifecycle
 - Do an open API version of the TODOs?
 - a really silly example? https://theswiftdev.com/hummingbird-routing-and-requests/

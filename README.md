@@ -1,13 +1,13 @@
 # SimplerServer
 Hummingbird server framework project
 
-Based on tutorial found here: https://docs.hummingbird.codes/2.0/tutorials/todos/
-
-
-TODO:
-Persistence
+Based on tutorial(s) found here: 
+- https://docs.hummingbird.codes/2.0/tutorials/todos/
 - https://docs.hummingbird.codes/2.0/tutorials/hummingbird/todos-4-postgres
+- https://swiftonserver.com/using-openapi-with-hummingbird/
 
+
+## Postgres Notes
 brew install postgresql
 brew services restart postgresql
 
@@ -31,5 +31,3 @@ hummingbird=# create role todos createrole login password 'todos';
 # CREATE ROLE
 hummingbird=# \q
 ```
-
-TODO: https://swiftpackageindex.com/swift-server/swift-service-lifecycle/main/documentation/servicelifecycle
