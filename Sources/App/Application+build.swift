@@ -14,13 +14,19 @@ public protocol AppArguments {
     var inMemoryTesting: Bool { get }
 }
 
+
+
 // Request context used by application
 typealias AppRequestContext = BasicRequestContext
 
 ///  Build application
 /// - Parameter arguments: application arguments
 public func buildApplication(_ arguments: some AppArguments) async throws -> some ApplicationProtocol {
-    let environment = Environment()
+    //let environment = Environment()
+    let environment = try await Environment.dotEnv()
+    let testVar = environment.get("TEST")
+    print(testVar ?? "dot env failed")
+
     let logger = {
         var logger = Logger(label: "SimplerServer")
         logger.logLevel = 
@@ -44,13 +50,19 @@ public func buildApplication(_ arguments: some AppArguments) async throws -> som
     var postgresRepository: TodoPostgresRepository?
     let router: Router<AppRequestContext>
         if !arguments.inMemoryTesting {
-        let client = PostgresClient(
-            configuration: .init(host: "localhost", username: "todos", password: "todos", database: "hummingbird", tls: .disable),
-            backgroundLogger: logger
-        )
-        let repository = TodoPostgresRepository(client: client, logger: logger)
-        postgresRepository = repository
-        router = buildRouter(repository)
+        if let dbConfig = DBConfig.init(from: environment) {
+            let client = PostgresClient(
+                configuration: .init(host: dbConfig.host, username: dbConfig.user, password: dbConfig.password, database: dbConfig.dbname, tls: .disable),
+                backgroundLogger: logger
+            )
+            let repository = TodoPostgresRepository(client: client, logger: logger)
+            postgresRepository = repository
+            router = buildRouter(repository)
+        } else {
+            throw DBConfigError.configCouldNotBeLoaded
+        }
+        
+
     } else {
         router = buildRouter(TodoMemoryRepository())
     }

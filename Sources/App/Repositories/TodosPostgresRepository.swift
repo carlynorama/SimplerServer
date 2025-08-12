@@ -6,6 +6,20 @@ struct TodoPostgresRepository: TodoRepository, Sendable {
     let client: PostgresClient
     let logger: Logger
 
+    //TODO: Redo all of this as a class with a single running client? 
+    //Should this not be an Actor???
+
+    // func checkConnection(withTimeOutSeconds wait:Int) -> Bool {
+    //    let connectTask = Task {
+    //         let taskResult = client.
+    //    }
+    //    let timeOutTask = Task {
+    //         try await Task.sleep(nanoseconds:UInt64(wait) * NSEC_PER_SEC)
+    //         connectTask.cancel()
+    //    }
+    // }
+
+    
     /// Create Todos table
     func createTable() async throws {
         try await self.client.query(
