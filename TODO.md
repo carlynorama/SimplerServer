@@ -1,0 +1,4 @@
+- how do you really want to persist?
+- read the Service LifeCycle docs
+- Do an open API version of the TODOs?
+- a really silly example? https://theswiftdev.com/hummingbird-routing-and-requests/

@@ -36,20 +36,11 @@ public func buildApplication(_ arguments: some AppArguments) async throws -> som
         return logger
     }()
 
-    
-    //TODO: change it to a service
-    var postgresClient: PostgresClient?
-    if !arguments.inMemoryTesting {
-        let client = PostgresClient(
-            //TODO: this should be in an .env
-            configuration: .init(host: "localhost", username: "carlynorama", password: "todos", database: "hummingbird", tls: .disable),
-            backgroundLogger: logger
-        )
-        postgresClient = client
-    }
+
+    //var postgresClient: PostgresClient?
     var postgresRepository: TodoPostgresRepository?
     let router: Router<AppRequestContext>
-        if !arguments.inMemoryTesting {
+    if !arguments.inMemoryTesting {
         if let dbConfig = DBConfig.init(from: environment) {
             let client = PostgresClient(
                 configuration: .init(host: dbConfig.host, username: dbConfig.user, password: dbConfig.password, database: dbConfig.dbname, tls: .disable),
@@ -61,8 +52,6 @@ public func buildApplication(_ arguments: some AppArguments) async throws -> som
         } else {
             throw DBConfigError.configCouldNotBeLoaded
         }
-        
-
     } else {
         router = buildRouter(TodoMemoryRepository())
     }
@@ -75,6 +64,7 @@ public func buildApplication(_ arguments: some AppArguments) async throws -> som
         ),
         logger: logger
     )
+
     if let postgresRepository {
         app.addServices(postgresRepository.client)
         app.beforeServerStarts {
@@ -93,6 +83,8 @@ func buildRouter(_ repository: some TodoRepository) -> Router<AppRequestContext>
         // logging middleware
         LogRequestsMiddleware(.info)
     }
+    let hello_api = HelloAPI()
+    hello_api.registerHandlers(on: router)
     // Add health endpoint
     router.get("/health") { _, _ -> HTTPResponse.Status in
         return .ok
