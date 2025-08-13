@@ -19,7 +19,7 @@ struct TodoPostgresRepository: TodoRepository, Sendable {
     //    }
     // }
 
-    
+
     /// Create Todos table
     func createTable() async throws {
         try await self.client.query(
@@ -82,7 +82,7 @@ struct TodoPostgresRepository: TodoRepository, Sendable {
     /// Update todo. Returns updated todo if successful
     func update(id: UUID, title: String?, order: Int?, completed: Bool?) async throws -> Todo? {
         let query: PostgresQuery?
-        // UPDATE query. Work out query based on whick values are not nil
+        // UPDATE query. Work out query based on which values are not nil
         // The string interpolation is building a PostgresQuery with bindings and is safe from sql injection
         if let title {
             if let order {

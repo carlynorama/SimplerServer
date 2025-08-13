@@ -178,7 +178,7 @@ extension AppTests {
             }
             XCTAssertEqual(secondStatus, .noContent)
 
-            let garbage = "hfuiewR378q9rq"
+            let garbage = "hfu3iewR378q9rq"
             //Not a valid UUID
             let thirdStatus = try await client.execute(uri: "/todos/\(garbage)", method: .get) { response in
                 response.status
@@ -251,7 +251,7 @@ extension AppTests {
             XCTAssertEqual(statusForPatch, .badRequest) 
 
             //Not a valid UUID
-            let garbage = "hfuiewR378q9rq"
+            let garbage = "hfu3iewR378q9rq"
             let thirdStatus = try await client.execute(uri: "/todos/\(garbage)", method: .get) { response in
                 response.status
             }

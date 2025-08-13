@@ -1,6 +1,7 @@
 import Hummingbird
 import Logging
 import PostgresNIO
+import OpenAPIHummingbird
 
 /// Application arguments protocol. We use a protocol so we can call
 /// `buildApplication` inside Tests as well as in the App executable. 
@@ -36,20 +37,11 @@ public func buildApplication(_ arguments: some AppArguments) async throws -> som
         return logger
     }()
 
-    
-    //TODO: change it to a service
-    var postgresClient: PostgresClient?
-    if !arguments.inMemoryTesting {
-        let client = PostgresClient(
-            //TODO: this should be in an .env
-            configuration: .init(host: "localhost", username: "carlynorama", password: "todos", database: "hummingbird", tls: .disable),
-            backgroundLogger: logger
-        )
-        postgresClient = client
-    }
+
+    //var postgresClient: PostgresClient?
     var postgresRepository: TodoPostgresRepository?
     let router: Router<AppRequestContext>
-        if !arguments.inMemoryTesting {
+    if !arguments.inMemoryTesting {
         if let dbConfig = DBConfig.init(from: environment) {
             let client = PostgresClient(
                 configuration: .init(host: dbConfig.host, username: dbConfig.user, password: dbConfig.password, database: dbConfig.dbname, tls: .disable),
@@ -61,8 +53,6 @@ public func buildApplication(_ arguments: some AppArguments) async throws -> som
         } else {
             throw DBConfigError.configCouldNotBeLoaded
         }
-        
-
     } else {
         router = buildRouter(TodoMemoryRepository())
     }
@@ -75,6 +65,7 @@ public func buildApplication(_ arguments: some AppArguments) async throws -> som
         ),
         logger: logger
     )
+
     if let postgresRepository {
         app.addServices(postgresRepository.client)
         app.beforeServerStarts {
@@ -88,11 +79,22 @@ public func buildApplication(_ arguments: some AppArguments) async throws -> som
 /// Build router
 func buildRouter(_ repository: some TodoRepository) -> Router<AppRequestContext> {
     let router = Router(context: AppRequestContext.self)
+// func buildRouter(_ repository: some TodoRepository) -> Router<BasicRequestContext> {
+//     let router = Router(context: BasicRequestContext.self)
     // Add middleware
     router.addMiddleware {
         // logging middleware
         LogRequestsMiddleware(.info)
     }
+    let hello_api = HelloAPI()
+    do {
+        try hello_api.registerHandlers(on: router)
+    } catch {
+        //LOG THIS
+        print("hello api failed to register. Those endpoints will not be available.")
+    }
+    
+
     // Add health endpoint
     router.get("/health") { _, _ -> HTTPResponse.Status in
         return .ok
