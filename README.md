@@ -31,3 +31,27 @@ hummingbird=# create role todos createrole login password 'todos';
 # CREATE ROLE
 hummingbird=# \q
 ```
+
+
+## Testing Notes
+
+curl --header "Content-Type: application/json" \
+  --request POST \
+  --data '{"x":"12","y":"55"}' \
+  http://localhost:8080/tile
+
+curl -i -X POST localhost:8080/tile -d'{"x":12,"y":55}'
+curl -i 'http://localhost:8080/tile?x=36&y=78'
+
+curl -i -X POST 'localhost:8080/mosaic?x=12&y=50'
+curl -i -X POST localhost:8080/mosaic -d'{"x":12,"y":55}' -H 'Content-Type: application/json'
+
+curl -i -X POST 'http://localhost:8080/mosaic?x=36&y=78' -H 'Content-Type: application/x-www-form-urlencoded'
+
+curl -i -X POST 'http://localhost:8080/mosaic' -H 'Content-Type: application/x-www-form-urlencoded' --data-raw 'x=36&y=78'
+
+curl -i -X POST localhost:8080/todos -d'{"title": "Read chapter on testing applications"}'
+
+curl -i -X POST localhost:8080/turnips/poke
+
+curl -i http://localhost:8080/turnips/meditate

@@ -1,3 +1,5 @@
+- ClownContext a simple auth? 
+- https://github.com/hummingbird-project/hummingbird-examples/tree/main/server-sent-events
 - write middleware that will find the index file? that will look for a index.html file or something.html? let the endpoint be sloppy?
 - write error page handler
 - how do you really want to persist?
