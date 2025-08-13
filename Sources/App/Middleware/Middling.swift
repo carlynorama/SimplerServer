@@ -16,7 +16,8 @@ import Hummingbird
 struct Middling<Context: RequestContext>:RouterMiddleware {
     public func handle(_ request: Request, context: Context, next: (Request, Context) async throws -> Response) async throws -> Response {
         print("MONKEY IN THE MIIIIDDDDDDLE")
-        print(request.description)
+        //print(request.description)
+        print(request.headers)
         // pass request onto next middleware or the router and return response
         return try await next(request, context)
     }
