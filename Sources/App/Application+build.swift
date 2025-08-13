@@ -150,6 +150,8 @@ func buildRouter(_ repository: some TodoRepository) -> Router<AppRequestContext>
         // .delete("{id}", deleteClown)
 
 
+    router.addRoutes(TurnipController().routes, atPath: "turnips")
+
     router.addRoutes(TodoController(repository: repository).endpoints, atPath: "/todos")
     return router
 }
