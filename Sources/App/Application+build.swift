@@ -138,7 +138,17 @@ func buildRouter(_ repository: some TodoRepository) -> Router<AppRequestContext>
         guard let position = try? request.uri.decodeQuery(as: Coordinate.self, context: context) else {
             throw HTTPError(.badRequest)
         }
-        return "\(position.x), \(position.y)"//tiles.get(at: position)
+        return position
+        //return "\(position.x), \(position.y)"//tiles.get(at: position)
+    }
+
+    //curl -i -X POST localhost:8080/tile -d'{"x":12,"y":55}'
+    router.post("tile") { request, context -> HTTPResponse.Status in
+        let coordinate = try await request.decode(as: Coordinate.self, context: context)
+        //do something with the coordinate...
+        print("COORDINATE: \(coordinate)")
+        //if successful respond...
+        return .ok
     }
 
     // router.group("/clowns")
@@ -150,6 +160,11 @@ func buildRouter(_ repository: some TodoRepository) -> Router<AppRequestContext>
         // .delete("{id}", deleteClown)
 
 
+    router.group("/mosaic", context:FlexContext.self)
+        .get(use: { request, context in try request.uri.decodeQuery(as: Coordinate.self, context: context) } )
+        .post(use: { request, context in try await request.decode(as: Coordinate.self, context: context) } )
+
+    //an elaborate router setup can be hidden inside something with a route collection.
     router.addRoutes(TurnipController().routes, atPath: "turnips")
 
     router.addRoutes(TodoController(repository: repository).endpoints, atPath: "/todos")
