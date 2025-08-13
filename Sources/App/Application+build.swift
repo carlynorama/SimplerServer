@@ -23,8 +23,8 @@ typealias AppRequestContext = BasicRequestContext
 ///  Build application
 /// - Parameter arguments: application arguments
 public func buildApplication(_ arguments: some AppArguments) async throws -> some ApplicationProtocol {
-    //let environment = Environment()
-    let environment = try await Environment.dotEnv()
+    //merge is the better choice? TODO: read up 
+    let environment = try await Environment().merging(with: .dotEnv())
     let testVar = environment.get("TEST")
     print(testVar ?? "dot env failed")
 
@@ -85,6 +85,7 @@ func buildRouter(_ repository: some TodoRepository) -> Router<AppRequestContext>
     router.addMiddleware {
         // logging middleware
         LogRequestsMiddleware(.info)
+        FileMiddleware()
     }
     let hello_api = HelloAPI()
     do {
