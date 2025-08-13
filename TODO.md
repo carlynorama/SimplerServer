@@ -1,3 +1,4 @@
+- write middleware that will find the index file? that will look for a index.html file or something.html? let the endpoint be sloppy?
 - how do you really want to persist?
 - read the Service LifeCycle docs
     - https://swiftpackageindex.com/swift-server/swift-service-lifecycle/main/documentation/servicelifecycle
