@@ -97,8 +97,59 @@ func buildRouter(_ repository: some TodoRepository) -> Router<AppRequestContext>
     
     // Add health check endpoint
     router.get("/health") { _, _ -> HTTPResponse.Status in
+        //This works because HTTPResponseStatus has been conformed to 
+        //ResponseGenerator by hummingbird. A string would also work. 
         return .ok
     }
+
+    //wildcards work: https://docs.hummingbird.codes/2.0/documentation/hummingbird/routerguide#Wildcards
+    //this one will only do 1 level only
+    //in contrast try ** and `return context.parameters.getCatchAll().joined(separator: "/")` as response. 
+    router.get("/files/*") { request, context in
+        return request.uri.description
+    }
+
+    //https://docs.hummingbird.codes/2.0/documentation/hummingbird/routerguide#Parameter-Capture
+    router.get("/user/:id") { request, context in
+        guard let id = context.parameters.get("id", as: Int.self) else {
+            throw HTTPError(.badRequest)
+        }
+        return "\(id)"
+    }
+
+    router.get("/img/{image}.jpg") { request, context in
+        guard let imageName = context.parameters.get("image") else { 
+            throw HTTPError(.badRequest)
+        }
+        return "\(imageName)"
+    }
+
+    router.get("/query") { request, context in
+        // extract parameter from URL of form /query?id={userId}
+        guard let id = request.uri.queryParameters.get("id", as: Int.self) else { 
+            throw HTTPError(.badRequest) 
+        }
+        return "\(id)"
+    }
+
+
+    router.get("tile") { request, context in
+        // create `Coordinate` from query parameters in URL of form /tile?x={xCoordinate}&y={yCoordinate}
+        guard let position = try? request.uri.decodeQuery(as: Coordinate.self, context: context) else {
+            throw HTTPError(.badRequest)
+        }
+        return "\(position.x), \(position.y)"//tiles.get(at: position)
+    }
+
+    // router.group("/clowns")
+    router.group("/clowns", context:MyClownContext.self)
+        //.put(use: createClown)
+        .get(use: {_, _ in "show a list of clowns"})
+        .get("{id}", use: {_, context in "show clown with id:\(context.parameters.get("id") ?? "no ID")"})
+        // .patch("{id}", editClown)
+        // .delete("{id}", deleteClown)
+
+
     router.addRoutes(TodoController(repository: repository).endpoints, atPath: "/todos")
     return router
 }
