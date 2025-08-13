@@ -79,13 +79,13 @@ public func buildApplication(_ arguments: some AppArguments) async throws -> som
 /// Build router
 func buildRouter(_ repository: some TodoRepository) -> Router<AppRequestContext> {
     let router = Router(context: AppRequestContext.self)
-// func buildRouter(_ repository: some TodoRepository) -> Router<BasicRequestContext> {
-//     let router = Router(context: BasicRequestContext.self)
-    // Add middleware
     router.addMiddleware {
         // logging middleware
         LogRequestsMiddleware(.info)
+        //serves the static files in public folder by default. 
         FileMiddleware()
+        //example of a middleware that simply middlewares
+        Middling()
     }
     let hello_api = HelloAPI()
     do {
@@ -95,8 +95,7 @@ func buildRouter(_ repository: some TodoRepository) -> Router<AppRequestContext>
         print("hello api failed to register. Those endpoints will not be available.")
     }
     
-
-    // Add health endpoint
+    // Add health check endpoint
     router.get("/health") { _, _ -> HTTPResponse.Status in
         return .ok
     }
