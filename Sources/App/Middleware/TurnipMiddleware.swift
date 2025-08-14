@@ -15,10 +15,16 @@ import Hummingbird
 
 struct TurnipMiddleware<Context: RequestContext>:RouterMiddleware {
     public func handle(_ request: Request, context: Context, next: (Request, Context) async throws -> Response) async throws -> Response {
-        print("I love turnips. I will plant some more.")
+        print("I love turnips. I will plant some more.", )
         //print(request.description)
+        
+        let context_to_pass = context
+        //if was a TurnipContext
+        // if let currentNews = context_to_pass.theTurnipNews {
+        //     context_to_pass.theTurnipNews = "\(currentNews)... and more"
+        // }
         // pass request onto next middleware or the router and return response
-        return try await next(request, context)
+        return try await next(request, context_to_pass)
     }
 
     
