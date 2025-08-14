@@ -18,7 +18,8 @@ public protocol AppArguments {
 
 
 // Request context used by application
-typealias AppRequestContext = BasicRequestContext
+//typealias AppRequestContext = BasicRequestContext
+typealias AppRequestContext = ChannelRequestContext
 
 ///  Build application
 /// - Parameter arguments: application arguments
@@ -83,7 +84,7 @@ func buildRouter(_ repository: some TodoRepository) -> Router<AppRequestContext>
         // logging middleware
         LogRequestsMiddleware(.info)
         //serves the static files in public folder by default. 
-        FileMiddleware()
+        FileMiddleware(searchForIndexHtml: true)
         //example of a middleware that simply middlewares
         Middling()
     }
@@ -166,6 +167,12 @@ func buildRouter(_ repository: some TodoRepository) -> Router<AppRequestContext>
 
     //an elaborate router setup can be hidden inside something with a route collection.
     router.addRoutes(TurnipController().routes, atPath: "turnips")
+
+    //when AppRequestContext == ChannelRequestContext
+    router.get("ip") { _, context in
+        guard let ip = context.remoteAddress else { throw HTTPError(.badRequest) }
+        return "Your IP is \(ip)"
+    }
 
     router.addRoutes(TodoController(repository: repository).endpoints, atPath: "/todos")
     return router
