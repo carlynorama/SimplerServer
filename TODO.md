@@ -1,6 +1,9 @@
-- ClownContext a simple auth? 
+- Conditional ENCODER: https://docs.hummingbird.codes/2.0/documentation/hummingbird/responseencoding
+    - file is there, todo is test.
+- ClownContext a simple auth? (https://docs.hummingbird.codes/2.0/documentation/hummingbird/requestcontexts#Authentication-Middleware)
+- file not foundy bounds: https://github.com/hummingbird-project/hummingbird/issues/580
 - https://github.com/hummingbird-project/hummingbird-examples/tree/main/server-sent-events
-- write middleware that will find the index file? that will look for a index.html file or something.html? let the endpoint be sloppy?
+- middleware that will look for mything.* in files if asked for /mything ?
 - write error page handler
 - how do you really want to persist?
 - read the Service LifeCycle docs
